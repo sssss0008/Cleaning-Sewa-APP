@@ -8,8 +8,6 @@ dist/
 web-build/
 
 # environment variables
-.env
-.env.*
 !.env.example
 
 # logs
@@ -42,7 +40,6 @@ Thumbs.db
 /ios
 
 # VS Code
-.vscode/
 
 # TypeScript
 *.tsbuildinfo
@@ -69,3 +66,4 @@ android/.gradle/
 android/.cxx/ 
 .idea/
 *.apk
+config.bat
