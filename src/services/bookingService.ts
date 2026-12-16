@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabaseRequest } from './supabaseClient';
+import { airtableService } from './airtableService';
 
 export interface BookingData {
   id?: string;
@@ -9,7 +10,7 @@ export interface BookingData {
   budget: string;
   service: string;
   date: string;
-  lead: string;
+  lead?: string;
   imageUri?: string | null;
   status?: string;
   price?: string;
@@ -18,18 +19,21 @@ export interface BookingData {
 
 export const bookingService = {
   async createBooking(booking: BookingData) {
+    const numericAmount = parseFloat(booking.budget.replace(/[^\d.]/g, '')) || 2500;
+    const bookingStatus = booking.status || 'Pending';
+
     const newBooking = {
       id: booking.id || Date.now().toString(),
       name: booking.name,
       phone: booking.phone,
       city: booking.city,
       budget: booking.budget,
-      price: booking.budget.replace(/\D/g, '') || '2500',
+      price: numericAmount.toString(),
       service: booking.service,
       date: booking.date,
-      lead: booking.lead,
+      lead: booking.lead || 'App',
       image_url: booking.imageUri || null,
-      status: booking.status || 'Pending',
+      status: bookingStatus,
       created_at: new Date().toISOString(),
     };
 
@@ -42,22 +46,44 @@ export const bookingService = {
       console.error('AsyncStorage Save Error:', e);
     }
 
-    // 2. Post to Supabase DB backend
-    const { data, error } = await supabaseRequest('bookings', {
+    // 2. Post to Supabase DB backend (public.bookings)
+    const supabasePayload = {
+      id: newBooking.id,
+      customer_name: newBooking.name,
+      customer_phone: newBooking.phone,
+      city: newBooking.city,
+      service_name: newBooking.service,
+      booking_date: newBooking.date,
+      total_amount: numericAmount,
+      status: bookingStatus,
+    };
+
+    const { data: remoteData, error: remoteError } = await supabaseRequest('bookings', {
       method: 'POST',
-      body: JSON.stringify({
-        id: newBooking.id,
-        customer_name: newBooking.name,
-        customer_phone: newBooking.phone,
-        city: newBooking.city,
-        service_name: newBooking.service,
-        booking_date: newBooking.date,
-        total_amount: parseFloat(newBooking.price),
-        status: newBooking.status,
-      }),
+      body: JSON.stringify(supabasePayload),
     });
 
-    return { success: true, booking: newBooking, remoteData: data, remoteError: error };
+    // 3. Post to Airtable (Bookings table)
+    const airtablePayload = {
+      customer_name: newBooking.name,
+      customer_phone: newBooking.phone,
+      city: newBooking.city,
+      service_name: newBooking.service,
+      booking_date: newBooking.date,
+      total_amount: numericAmount,
+      status: bookingStatus,
+    };
+
+    const { data: airtableData, error: airtableError } = await airtableService.createBookingRecord(airtablePayload);
+
+    return {
+      success: true,
+      booking: newBooking,
+      remoteData,
+      remoteError,
+      airtableData,
+      airtableError,
+    };
   },
 
   async getUserBookings() {

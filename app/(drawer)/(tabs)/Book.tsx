@@ -46,15 +46,42 @@ export default function ServiceBookingScreen() {
   };
 
   const handleSubmit = async () => {
-    if (!f.name || !f.phone || !f.city || !f.budget || !f.service || !f.date || !f.lead || !f.terms) {
-      return Alert.alert('Required Fields', 'Please fill all mandatory fields and agree to T&C.');
+    // Form Validation
+    if (!f.name.trim()) {
+      return Alert.alert('फारम भर्नुहोस् / Required', 'कृपया तपाईंको पूरा नाम प्रविष्ट गर्नुहोस्। (Please enter your full name.)');
+    }
+
+    const cleanPhone = f.phone.replace(/\D/g, '');
+    if (cleanPhone.length !== 10 || !cleanPhone.startsWith('9')) {
+      return Alert.alert('अमान्य फोन नम्बर / Invalid Phone', 'कृपया ९ बाट सुरु हुने १० अङ्कको सही फोन नम्बर प्रविष्ट गर्नुहोस्। (Please enter a valid 10-digit phone number starting with 9.)');
+    }
+
+    if (!f.city.trim()) {
+      return Alert.alert('फारम भर्नुहोस् / Required', 'कृपया आफ्नो शहर छान्नुहोस्। (Please select your city.)');
+    }
+
+    const numericBudget = parseFloat(f.budget.replace(/[^\d.]/g, ''));
+    if (!numericBudget || numericBudget <= 0) {
+      return Alert.alert('अमान्य बजेट / Invalid Budget', 'कृपया उपयुक्त बजेट रकम अंकमा प्रविष्ट गर्नुहोस्। (Please enter a valid numeric budget amount.)');
+    }
+
+    if (!f.service.trim()) {
+      return Alert.alert('फारम भर्नुहोस् / Required', 'कृपया सेवा छान्नुहोस्। (Please select a service.)');
+    }
+
+    if (!f.lead.trim()) {
+      return Alert.alert('फारम भर्नुहोस् / Required', 'कृपया जानकारीको स्रोत छान्नुहोस्। (Please select how you heard about us.)');
+    }
+
+    if (!f.terms) {
+      return Alert.alert('नियम र शर्तहरू / Terms & Conditions', 'कृपया अघि बढ्न नियम र शर्तहरू स्वीकार गर्नुहोस्। (Please agree to Terms & Conditions to proceed.)');
     }
 
     setIsSubmitting(true);
     try {
       const result = await bookingService.createBooking({
-        name: f.name,
-        phone: f.phone,
+        name: f.name.trim(),
+        phone: cleanPhone,
         city: f.city,
         budget: f.budget,
         service: f.service,
@@ -67,12 +94,11 @@ export default function ServiceBookingScreen() {
       setIsSubmitting(false);
 
       Alert.alert(
-        'Booking Created',
-        'Your booking request has been submitted to the database. Proceed to payment via eSewa to confirm.',
+        'बुकिङ पेश भयो! / Booking Created',
+        `तपाईंको सफाइ सेवा बुकिङ सुप्राबेस र एयरटेबलमा दर्ता भयो।\n\nग्राहक: ${f.name}\nसेवा: ${f.service}\nरकम: NPR ${f.budget}\nमिति: ${f.date.toDateString()}`,
         [
-          { text: 'Later', style: 'cancel', onPress: () => router.push('/UserDashboard') },
           {
-            text: 'Pay with eSewa',
+            text: 'इसेवाबाट भुक्तानी गर्नुहोस् (Pay with eSewa)',
             onPress: () => router.push({
               pathname: '/ESewaPayment',
               params: {
@@ -81,12 +107,16 @@ export default function ServiceBookingScreen() {
                 service: f.service
               }
             })
+          },
+          {
+            text: 'ड्यासबोर्ड हेर्नुहोस् (View Dashboard)',
+            onPress: () => router.push('/UserDashboard')
           }
         ]
       );
-    } catch (e) {
+    } catch (e: any) {
       setIsSubmitting(false);
-      Alert.alert('Error', 'Failed to save booking. Please try again.');
+      Alert.alert('त्रुटि / Error', 'बुकिङ दर्ता गर्न सकिएन। कृपया पुनः प्रयास गर्नुहोस्। (' + (e.message || 'Error saving booking') + ')');
     }
   };
 

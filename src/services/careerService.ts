@@ -1,5 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabaseRequest } from './supabaseClient';
+import { airtableService } from './airtableService';
 
 export interface CareerData {
   id?: string;
@@ -21,10 +22,13 @@ export interface CareerData {
 
 export const careerService = {
   async submitApplication(appData: CareerData) {
+    const defaultEmail = (appData.email && appData.email.trim()) ? appData.email.trim() : 'cleaningsewa@sriyog.com';
+    const experienceYears = parseInt(appData.experience, 10) || 1;
+
     const newApp = {
       id: appData.id || Date.now().toString(),
       ...appData,
-      email: appData.email || 'cleaningsewa@sriyog.com',
+      email: defaultEmail,
       verification: 'Verified',
       date: new Date().toLocaleDateString(),
     };
@@ -38,24 +42,48 @@ export const careerService = {
       console.error('AsyncStorage Pro Error:', e);
     }
 
-    // 2. Post to Supabase DB backend
-    const { data, error } = await supabaseRequest('careers', {
+    // 2. Post to Supabase DB backend (public.careers)
+    const supabasePayload = {
+      id: newApp.id,
+      full_name: appData.name.trim(),
+      phone: appData.phone.trim(),
+      email: defaultEmail,
+      gender: appData.gender || 'पुरुष',
+      expertise: appData.expertise.trim(),
+      experience_years: experienceYears,
+      city: appData.city.trim(),
+      working_area: appData.area.trim(),
+      emergency_phone: appData.emergency.trim(),
+    };
+
+    const { data: remoteData, error: remoteError } = await supabaseRequest('careers', {
       method: 'POST',
-      body: JSON.stringify({
-        id: newApp.id,
-        full_name: newApp.name,
-        phone: newApp.phone,
-        email: newApp.email,
-        gender: newApp.gender,
-        expertise: newApp.expertise,
-        experience_years: parseInt(newApp.experience) || 1,
-        city: newApp.city,
-        working_area: newApp.area,
-        emergency_phone: newApp.emergency,
-      }),
+      body: JSON.stringify(supabasePayload),
     });
 
-    return { success: true, app: newApp, remoteData: data, remoteError: error };
+    // 3. Post to Airtable (Join Requests table)
+    const airtablePayload = {
+      full_name: appData.name.trim(),
+      phone: appData.phone.trim(),
+      email: defaultEmail,
+      gender: appData.gender || 'पुरुष',
+      expertise: appData.expertise.trim(),
+      experience_years: experienceYears,
+      city: appData.city.trim(),
+      working_area: appData.area.trim(),
+      emergency_phone: appData.emergency.trim(),
+    };
+
+    const { data: airtableData, error: airtableError } = await airtableService.createJoinRecord(airtablePayload);
+
+    return {
+      success: true,
+      app: newApp,
+      remoteData,
+      remoteError,
+      airtableData,
+      airtableError,
+    };
   },
 
   async getProApplications() {
