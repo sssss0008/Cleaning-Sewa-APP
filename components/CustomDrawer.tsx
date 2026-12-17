@@ -94,6 +94,13 @@ export default function CustomDrawer(_props: DrawerContentComponentProps) {
             />
           )}
 
+          <MenuItem
+            label="Live Server Bookings"
+            icon="server-outline"
+            active={pathname.includes('/LiveBookings')}
+            onPress={() => navigateTo('/LiveBookings')}
+          />
+
           {isPro && (
             <MenuItem
               label="Pro Dashboard"

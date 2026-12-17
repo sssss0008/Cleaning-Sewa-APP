@@ -27,6 +27,7 @@ export default function RootLayout() {
           <Stack.Screen name="onboarding3" options={{ animation: 'fade' }} />
           <Stack.Screen name="UserDashboard" options={{ animation: 'slide_from_right' }} />
           <Stack.Screen name="ProDashboard" options={{ animation: 'slide_from_right' }} />
+          <Stack.Screen name="LiveBookings" options={{ animation: 'slide_from_bottom' }} />
           <Stack.Screen name="ESewaPayment" options={{ presentation: 'modal' }} />
         </Stack>
       </ThemeProvider>
