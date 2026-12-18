@@ -1,10 +1,4 @@
-const getEnvVar = (name: string, fallback: string = ''): string => {
-  if (typeof process !== 'undefined' && process.env) {
-    if (process.env[name]) return process.env[name] as string;
-    if (process.env[`EXPO_PUBLIC_${name}`]) return process.env[`EXPO_PUBLIC_${name}`] as string;
-  }
-  return fallback;
-};
+
 
 export interface AirtableBookingPayload {
   "Booking ID": string;
@@ -31,10 +25,12 @@ export interface AirtableJoinPayload {
 
 export const airtableService = {
   getCredentials() {
-    const pat = getEnvVar('AIRTABLE_PAT');
-    const baseId = getEnvVar('AIRTABLE_BASE_ID');
-    const bookingsTable = getEnvVar('AIRTABLE_BOOKINGS_TABLE', 'Bookings');
-    const joinTable = getEnvVar('AIRTABLE_JOIN_TABLE', 'Join Requests');
+    // In React Native / Expo, environment variables must be statically referenced
+    // so Metro bundler can replace them at build time. Dynamic access like process.env[name] fails.
+    const pat = process.env.EXPO_PUBLIC_AIRTABLE_PAT || '';
+    const baseId = process.env.EXPO_PUBLIC_AIRTABLE_BASE_ID || '';
+    const bookingsTable = process.env.EXPO_PUBLIC_AIRTABLE_BOOKINGS_TABLE || 'Bookings';
+    const joinTable = process.env.EXPO_PUBLIC_AIRTABLE_JOIN_TABLE || 'Join Requests';
 
     return { pat, baseId, bookingsTable, joinTable };
   },
