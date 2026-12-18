@@ -7,20 +7,26 @@ import { Ionicons } from '@expo/vector-icons';
 import * as ImagePicker from 'expo-image-picker';
 import { bookingService } from '../src/services/bookingService';
 
-const SIMILAR_PROS = [
-  { id: '1', name: 'Nabin Sharma', rating: '4.9', jobs: '124', area: 'Kathmandu' },
-  { id: '2', name: 'Suman Thapa', rating: '4.8', jobs: '86', area: 'Lalitpur' },
-  { id: '3', name: 'Arjun Giri', rating: '4.7', jobs: '92', area: 'Bhaktapur' },
-  { id: '4', name: 'Bishal Rai', rating: '4.9', jobs: '156', area: 'Kathmandu' },
-  { id: '5', name: 'Pradip Kc', rating: '4.8', jobs: '112', area: 'Lalitpur' },
+const ALL_PROS = [
+  { id: '1', name: 'Nabin Sharma', rating: 4.9, jobs: '124', area: 'Kathmandu' },
+  { id: '2', name: 'Suman Thapa', rating: 4.8, jobs: '86', area: 'Lalitpur' },
+  { id: '3', name: 'Arjun Giri', rating: 4.7, jobs: '92', area: 'Bhaktapur' },
+  { id: '4', name: 'Bishal Rai', rating: 4.9, jobs: '156', area: 'Kathmandu' },
+  { id: '5', name: 'Pradip Kc', rating: 4.8, jobs: '112', area: 'Lalitpur' },
+  { id: '6', name: 'Gita Magar', rating: 5.0, jobs: '210', area: 'Kathmandu' },
+  { id: '7', name: 'Hari Bista', rating: 4.6, jobs: '45', area: 'Bhaktapur' },
+  { id: '8', name: 'Sita Gurung', rating: 4.9, jobs: '300', area: 'Lalitpur' },
+  { id: '9', name: 'Ram Karki', rating: 4.5, jobs: '20', area: 'Kathmandu' },
+  { id: '10', name: 'Kiran Thapa', rating: 4.8, jobs: '150', area: 'Lalitpur' },
 ];
 
 export default function UserDashboard() {
   const { colors } = useTheme();
   const [bookings, setBookings] = useState<any[]>([]);
   const [totalSpent, setTotalSpent] = useState(0);
-  const [profile, setProfile] = useState({ name: 'Guest User', phone: '98XXXXXXXX', email: 'cleaningsewa@sriyog.com', photo: null as string | null });
+  const [profile, setProfile] = useState({ name: 'Guest User', phone: '98XXXXXXXX', email: 'cleaningsewa@sriyog.com', photo: null as string | null, city: 'Lalitpur' });
   const [editModal, setEditModal] = useState(false);
+  const [recommendedPros, setRecommendedPros] = useState(ALL_PROS);
 
   useEffect(() => {
     loadData();
@@ -34,7 +40,27 @@ export default function UserDashboard() {
       setTotalSpent(spent);
 
       const pData = await AsyncStorage.getItem('user_profile');
-      if (pData) setProfile(JSON.parse(pData));
+      let currentCity = 'Lalitpur';
+      if (pData) {
+        const pObj = JSON.parse(pData);
+        setProfile(pObj);
+        currentCity = pObj.city || 'Lalitpur';
+      }
+
+      // Recommender Logic: Priority 1: Same City, Priority 2: Highest Rating
+      const recommended = [...ALL_PROS].sort((a, b) => {
+        const isASameCity = a.area.toLowerCase() === currentCity.toLowerCase();
+        const isBSameCity = b.area.toLowerCase() === currentCity.toLowerCase();
+
+        if (isASameCity && !isBSameCity) return -1;
+        if (!isASameCity && isBSameCity) return 1;
+
+        // If both are same city or both are different city, sort by rating
+        return b.rating - a.rating;
+      });
+
+      setRecommendedPros(recommended);
+
     } catch (e) { console.error('Dashboard Load Error:', e); }
   };
 
@@ -98,10 +124,15 @@ export default function UserDashboard() {
            </View>
         </View>
 
-        <Text style={[styles.title, { color: colors.text, marginTop: 30 }]}>Top Rated Professionals Near You</Text>
+        <Text style={[styles.title, { color: colors.text, marginTop: 30 }]}>Top Recommended Professionals for You</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.proList}>
-           {SIMILAR_PROS.map(pro => (
-             <TouchableOpacity key={pro.id} style={[styles.proCard, { backgroundColor: colors.card }]}>
+           {recommendedPros.map(pro => (
+             <TouchableOpacity key={pro.id} style={[styles.proCard, { backgroundColor: colors.card, borderColor: pro.area.toLowerCase() === profile.city.toLowerCase() ? '#10B981' : colors.card, borderWidth: pro.area.toLowerCase() === profile.city.toLowerCase() ? 1 : 0 }]}>
+                {pro.area.toLowerCase() === profile.city.toLowerCase() && (
+                  <View style={{ position: 'absolute', top: -8, right: -8, backgroundColor: '#10B981', paddingHorizontal: 6, paddingVertical: 2, borderRadius: 10 }}>
+                    <Text style={{ color: '#FFF', fontSize: 8, fontWeight: 'bold' }}>Nearest</Text>
+                  </View>
+                )}
                 <View style={styles.proIcon}><Ionicons name="person" size={24} color="#064E3B" /></View>
                 <Text style={[styles.proName, { color: colors.text }]} numberOfLines={1}>{pro.name}</Text>
                 <View style={styles.ratingRow}>
@@ -136,6 +167,7 @@ export default function UserDashboard() {
                <TextInput style={styles.input} placeholder="Full Name" value={profile.name} onChangeText={v => setProfile({...profile, name: v})} />
                <TextInput style={styles.input} placeholder="Phone Number" value={profile.phone} onChangeText={v => setProfile({...profile, phone: v})} keyboardType="phone-pad" />
                <TextInput style={styles.input} placeholder="Email Address" value={profile.email} onChangeText={v => setProfile({...profile, email: v})} keyboardType="email-address" />
+               <TextInput style={styles.input} placeholder="City (e.g. Lalitpur)" value={profile.city} onChangeText={v => setProfile({...profile, city: v})} />
                <View style={styles.mBtnRow}>
                   <TouchableOpacity style={styles.cancel} onPress={() => setEditModal(false)}><Text style={{ fontWeight: '700' }}>CANCEL</Text></TouchableOpacity>
                   <TouchableOpacity style={styles.save} onPress={handleUpdateProfile}><Text style={{ color: '#FFF', fontWeight: 'bold' }}>SAVE</Text></TouchableOpacity>
