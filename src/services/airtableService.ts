@@ -7,13 +7,14 @@ const getEnvVar = (name: string, fallback: string = ''): string => {
 };
 
 export interface AirtableBookingPayload {
-  customer_name: string;
-  customer_phone: string;
-  city: string;
-  service_name: string;
-  booking_date: string;
-  total_amount: number;
-  status: string;
+  "Booking ID": string;
+  "Customer Name": string;
+  "Customer Phone": string;
+  City: string;
+  "Service Name": string;
+  "Booking Date": string;
+  "Total Amount": number;
+  Status: string;
 }
 
 export interface AirtableJoinPayload {

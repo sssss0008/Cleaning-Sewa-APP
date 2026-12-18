@@ -65,13 +65,14 @@ export const bookingService = {
 
     // 3. Post to Airtable (Bookings table)
     const airtablePayload = {
-      customer_name: newBooking.name,
-      customer_phone: newBooking.phone,
-      city: newBooking.city,
-      service_name: newBooking.service,
-      booking_date: newBooking.date,
-      total_amount: numericAmount,
-      status: bookingStatus,
+      "Booking ID": String(newBooking.id),
+      "Customer Name": newBooking.name,
+      "Customer Phone": newBooking.phone,
+      "City": newBooking.city,
+      "Service Name": newBooking.service,
+      "Booking Date": newBooking.date,
+      "Total Amount": numericAmount,
+      "Status": bookingStatus,
     };
 
     const { data: airtableData, error: airtableError } = await airtableService.createBookingRecord(airtablePayload);
