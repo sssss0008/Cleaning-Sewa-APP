@@ -29,7 +29,7 @@ export default function ESewaPaymentScreen() {
   const [loading, setLoading] = useState(false);
 
   const handleLogin = () => {
-    if (!phone || !password) return Alert.alert('Error', 'Please enter eSewa ID and Password');
+    if (!phone || !password) return Alert.alert('Error', 'Please enter Phone Number and Password');
     setLoading(true);
     setTimeout(() => {
       setLoading(false);
@@ -37,7 +37,7 @@ export default function ESewaPaymentScreen() {
       if (cleanPhone.length === 10 && password.length >= 4) {
         setStep(2);
       } else {
-        Alert.alert('Login Failed', 'Please enter a valid 10-digit eSewa ID (phone number) and password (at least 4 characters).');
+        Alert.alert('Login Failed', 'Please enter a valid 10-digit phone number and password (at least 4 characters).');
       }
     }, 1500);
   };
@@ -68,7 +68,7 @@ export default function ESewaPaymentScreen() {
     <SafeAreaView style={styles.container}>
       <View style={styles.header}>
         <TouchableOpacity onPress={() => router.back()}><Ionicons name="arrow-back" size={24} color="#FFF" /></TouchableOpacity>
-        <Text style={styles.headerTitle}>eSewa Payment</Text>
+        <Text style={styles.headerTitle}>Manual Payment</Text>
         <View style={{ width: 24 }} />
       </View>
 
@@ -79,9 +79,9 @@ export default function ESewaPaymentScreen() {
 
         {step === 1 && (
           <View style={styles.form}>
-            <Text style={styles.label}>eSewa ID</Text>
+            <Text style={styles.label}>Phone Number</Text>
             <TextInput style={styles.input} placeholder="98XXXXXXXX" value={phone} onChangeText={setPhone} keyboardType="phone-pad" />
-            <Text style={styles.label}>Password</Text>
+            <Text style={styles.label}>Password / MPIN</Text>
             <TextInput style={styles.input} placeholder="••••••••" secureTextEntry value={password} onChangeText={setPassword} />
             <TouchableOpacity style={styles.mainBtn} onPress={handleLogin} disabled={loading}>
               {loading ? <ActivityIndicator color="#FFF" /> : <Text style={styles.btnText}>Login</Text>}
@@ -108,7 +108,7 @@ export default function ESewaPaymentScreen() {
           <View style={styles.success}>
              <Ionicons name="checkmark-circle" size={80} color={ESEWA_GREEN} />
              <Text style={styles.successTitle}>Payment Success!</Text>
-             <Text style={styles.successSub}>Booking recorded in database & user dashboard.</Text>
+             <Text style={styles.successSub}>Booking recorded in database.</Text>
           </View>
         )}
       </ScrollView>

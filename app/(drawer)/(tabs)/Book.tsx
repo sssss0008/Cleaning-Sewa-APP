@@ -98,7 +98,7 @@ export default function ServiceBookingScreen() {
         `तपाईंको सफाइ सेवा बुकिङ सुप्राबेस र एयरटेबलमा दर्ता भयो।\n\nग्राहक: ${f.name}\nसेवा: ${f.service}\nरकम: NPR ${f.budget}\nमिति: ${f.date.toDateString()}`,
         [
           {
-            text: 'इसेवाबाट भुक्तानी गर्नुहोस् (Pay with eSewa)',
+            text: 'भुक्तानी गर्नुहोस् (Pay Manually)',
             onPress: () => router.push({
               pathname: '/ESewaPayment',
               params: {
