@@ -26,13 +26,16 @@ export default function Header2({ title, showBack = false }: HeaderProps) {
 
   const handleOpenDrawer = () => {
     try {
-      if (navigation.getParent('drawer')) {
-        navigation.dispatch(DrawerActions.openDrawer());
-      } else {
-        router.push('/(drawer)/(tabs)');
-      }
+      navigation.dispatch(DrawerActions.openDrawer());
     } catch {
-      router.push('/(drawer)/(tabs)');
+      try {
+        const parent = navigation.getParent();
+        if (parent) {
+          parent.dispatch(DrawerActions.openDrawer());
+        }
+      } catch (e) {
+        console.warn("Drawer open failed: ", e);
+      }
     }
   };
 

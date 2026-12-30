@@ -65,14 +65,16 @@ export default function Header3() {
               style={styles.menuButton}
               onPress={() => {
                 try {
-                  const parent = navigation.getParent();
-                  if (parent) {
-                    parent.dispatch(DrawerActions.openDrawer());
-                  } else {
-                    navigation.dispatch(DrawerActions.openDrawer());
-                  }
-                } catch {
                   navigation.dispatch(DrawerActions.openDrawer());
+                } catch {
+                  try {
+                    const parent = navigation.getParent();
+                    if (parent) {
+                      parent.dispatch(DrawerActions.openDrawer());
+                    }
+                  } catch (e) {
+                    console.warn("Drawer open failed: ", e);
+                  }
                 }
               }}
               activeOpacity={0.8}
